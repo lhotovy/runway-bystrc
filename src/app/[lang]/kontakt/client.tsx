@@ -5,26 +5,101 @@ import { Button } from "@/components/ui/button";
 import { Building2, Mail, Phone, CheckCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import Script from "next/script";
+import { useRef, useState, type FormEvent } from "react";
 import { kontaktData } from "@/data/staticPages/kontakt";
 import placeholderImage from "@/public/placeholder.webp";
 import { Hero } from "@/components/hero";
 import { LangOptions } from "@/types";
 
-export default function KontaktClient({ lang }: { lang: LangOptions }) {
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-  const [success, setSuccess] = useState(false);
-  const data = kontaktData.translations[lang];
+const captchaSiteKey = process.env.NEXT_PUBLIC_CONTACT_RECAPTCHA_SITE_KEY;
 
-  const handleSubmit = async (e: any) => {
-    try {
-      await sendKontaktEmail(e, formData);
-      setSuccess(true);
-    } catch (error) {
-      console.error("Failed to send email", error);
+type Recaptcha = {
+  ready: (callback: () => void) => void;
+  render: (container: HTMLElement, options: {
+    sitekey: string;
+    size: "compact";
+    "error-callback": () => void;
+  }) => number;
+  getResponse: (widgetId: number) => string;
+  reset: (widgetId: number) => void;
+};
+
+function getRecaptcha() {
+  return (window as Window & { grecaptcha?: Recaptcha }).grecaptcha;
+}
+
+export default function KontaktClient({ lang }: { lang: LangOptions }) {
+  const data = kontaktData.translations[lang];
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "sent" | "blankError" | "captchaRequired" | "deliveryError"
+  >("idle");
+  const [captchaUnavailable, setCaptchaUnavailable] = useState(false);
+  const captchaContainer = useRef<HTMLDivElement>(null);
+  const widgetId = useRef<number | null>(null);
+
+  const renderCaptcha = () => {
+    const captcha = getRecaptcha();
+    const container = captchaContainer.current;
+    if (!container || !captchaSiteKey) return;
+    if (!captcha) {
+      setCaptchaUnavailable(true);
+      return;
     }
-    setFormData({ name: "", email: "", message: "" });
+
+    captcha.ready(() => {
+      if (!container.isConnected || widgetId.current !== null) return;
+      try {
+        widgetId.current = captcha.render(container, {
+          sitekey: captchaSiteKey,
+          size: "compact",
+          "error-callback": () => setCaptchaUnavailable(true),
+        });
+      } catch {
+        setCaptchaUnavailable(true);
+      }
+    });
   };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (status === "sending" || captchaUnavailable) return;
+
+    const form = e.currentTarget;
+    const fields = new FormData(form);
+    const name = String(fields.get("name") ?? "").trim();
+    const email = String(fields.get("email") ?? "").trim();
+    const message = String(fields.get("message") ?? "").trim();
+    if (!name || !email || !message) {
+      setStatus("blankError");
+      return;
+    }
+
+    const captcha = getRecaptcha();
+    const id = widgetId.current;
+    const token = id !== null ? captcha?.getResponse(id) : undefined;
+    if (captchaSiteKey && !token) {
+      setStatus("captchaRequired");
+      return;
+    }
+
+    setStatus("sending");
+    try {
+      await sendKontaktEmail({ name, email, message }, token);
+      form.reset();
+      setStatus("sent");
+    } catch {
+      setStatus("deliveryError");
+    } finally {
+      if (id !== null) captcha?.reset(id);
+    }
+  };
+
+  const errorMessage = captchaUnavailable ? data.form.captchaUnavailable
+    : status === "blankError" ? data.form.blankError
+    : status === "captchaRequired" ? data.form.captchaRequired
+    : status === "deliveryError" ? data.form.deliveryError
+    : undefined;
 
   return (
     <div className="flex flex-col items-center">
@@ -100,50 +175,71 @@ export default function KontaktClient({ lang }: { lang: LangOptions }) {
           {/* Form Section */}
           <div className="md:w-2/3 w-full flex flex-col bg-white p-12 md:rounded-r-3xl">
             <h2 className="text-[32px] font-bold text-center">{data.form.title}</h2>
-            {success && (
-              <div className="flex items-center text-green-700 mt-4">
+            {status === "sent" && (
+              <div className="flex items-center text-green-700 mt-4" role="status">
                 <CheckCircle className="h-6 w-6 mr-2" />
                 <p>{data.form.successMessage}</p>
               </div>
             )}
             {/* form */}
-            <form className="flex flex-col gap-y-10 mt-12" onSubmit={handleSubmit}>
-              <div className="flex flex-col gap-y-1">
-                <label htmlFor="name" className="text-base font-bold">
-                  {data.form.fields.name}
-                </label>
-                <input
-                  id="name"
-                  type="text"
-                  className="border border-gray-3 rounded-lg h-10 px-2"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            <form className="mt-12" onSubmit={handleSubmit}>
+              <fieldset className="flex min-w-0 flex-col gap-y-10" disabled={status === "sending"}>
+                <div className="flex flex-col gap-y-1">
+                  <label htmlFor="name" className="text-base font-bold">
+                    {data.form.fields.name}
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    className="border border-gray-3 rounded-lg h-10 px-2"
+                    autoComplete="name"
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-y-1">
+                  <label htmlFor="email" className="text-base font-bold">
+                    {data.form.fields.email}
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    className="border border-gray-3 rounded-lg h-10 px-2"
+                    autoComplete="email"
+                    required
+                  />
+                </div>
+                <div className="flex flex-col gap-y-1">
+                  <label htmlFor="message" className="text-base font-bold">
+                    {data.form.fields.message}
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    className="border border-gray-3 rounded-lg h-24 p-2"
+                    required
+                  />
+                </div>
+                {captchaSiteKey && (
+                  <>
+                    <div ref={captchaContainer} />
+                    <Script
+                      src="https://www.google.com/recaptcha/api.js?render=explicit"
+                      onReady={renderCaptcha}
+                      onError={() => setCaptchaUnavailable(true)}
+                    />
+                  </>
+                )}
+                {errorMessage && <p role="alert" className="text-red-700">{errorMessage}</p>}
+                <Button
+                  variant="yellow"
+                  text={status === "sending" ? data.form.sending : data.form.submitButton}
+                  className="px-6 py-4 self-center"
+                  type="submit"
+                  disabled={captchaUnavailable}
                 />
-              </div>
-              <div className="flex flex-col gap-y-1">
-                <label htmlFor="email" className="text-base font-bold">
-                  {data.form.fields.email}
-                </label>
-                <input
-                  id="email"
-                  type="text"
-                  className="border border-gray-3 rounded-lg h-10 px-2"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                />
-              </div>
-              <div className="flex flex-col gap-y-1">
-                <label htmlFor="message" className="text-base font-bold">
-                  {data.form.fields.message}
-                </label>
-                <textarea
-                  id="message"
-                  className="border border-gray-3 rounded-lg h-24 p-2"
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                />
-              </div>
-              <Button variant="yellow" text={data.form.submitButton} className="px-6 py-4 self-center" type="submit" />
+              </fieldset>
             </form>
             </div>
           </div>

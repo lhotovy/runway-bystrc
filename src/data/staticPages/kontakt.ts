@@ -43,7 +43,12 @@ export const kontaktData = {
           message: "Message",
         },
         submitButton: "Send",
-        successMessage: "Your message has been sent successfully!"
+        sending: "Sending…",
+        blankError: "Enter your name, email address, and a message.",
+        captchaRequired: "Complete the CAPTCHA before sending your message.",
+        captchaUnavailable: "The CAPTCHA could not load. Reload the page or contact us by email.",
+        deliveryError: "We couldn’t send your message. Please try again or contact us by email.",
+        successMessage: "Your message has been sent successfully!",
       },
     },
     cs: {
@@ -89,7 +94,12 @@ export const kontaktData = {
           message: "Zpráva",
         },
         submitButton: "Odeslat",
-        successMessage: "Vaše zpráva byla úspěšně odeslána!"
+        sending: "Odesílání…",
+        blankError: "Vyplňte prosím jméno, e-mailovou adresu a zprávu.",
+        captchaRequired: "Před odesláním zprávy dokončete ověření CAPTCHA.",
+        captchaUnavailable: "Ověření CAPTCHA se nepodařilo načíst. Obnovte stránku nebo nám napište e-mailem.",
+        deliveryError: "Zprávu se nepodařilo odeslat. Zkuste to znovu nebo nám napište e-mailem.",
+        successMessage: "Vaše zpráva byla úspěšně odeslána!",
       },
     },
   },
