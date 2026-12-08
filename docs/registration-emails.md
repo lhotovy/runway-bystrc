@@ -77,3 +77,18 @@ prázdné Cc a Reply-To na info@runway-bystrc.cz.
 Úpravy šablon v EmailJS jsou účinné ihned. Starší nasazený web neposílá nové
 platební parametry a dostane obecné potvrzení bez platebního bloku. Pro plné
 potvrzení s platebními údaji je potřeba nasadit tuto změnu webu.
+
+## CAPTCHA pro kontaktní formulář
+
+V Google reCAPTCHA použijte klíč typu Challenge (v2) s checkboxem pro
+`runway-bystrc.cz`. Ve webovém buildu nastavte
+`NEXT_PUBLIC_CONTACT_RECAPTCHA_SITE_KEY` na veřejný klíč (Site Key). Kontaktní
+formulář vykreslí ověřovací políčko a pošle token do EmailJS. Bez této proměnné
+se formulář chová jako před zapnutím CAPTCHA.
+
+Po nasazení zkontrolujte, že kontaktní stránka zobrazuje CAPTCHA. V nastavení
+šablony `template_l0x7752` zapněte ověřování reCAPTCHA V2 a uložte soukromý klíč
+(Secret Key) pouze v EmailJS. Ověřte kontaktní zprávu s platným tokenem i
+odmítnutí požadavku bez tokenu. Ověřte také potvrzení přihlášky. Podle
+[dokumentace EmailJS](https://www.emailjs.com/docs/user-guide/auto-reply/)
+se CAPTCHA při odesílání propojené šablony jako automatické odpovědi nekontroluje.
