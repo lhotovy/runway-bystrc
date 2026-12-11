@@ -210,6 +210,7 @@ export const activities = [
             }
         }
     },
+    /* Temporarily hide Runway Youth.
     {
         template: "template1",
         type: "regular",
@@ -248,6 +249,7 @@ export const activities = [
             }
         }
     },
+    */
     // {
     //     template: "template1",
     //     type: "regular",
@@ -1207,6 +1209,7 @@ export const activities = [
             }
         }
     },
+    /* Temporarily hide the Runway Youth weekend from the event archive.
     {
         template: "template3",
         type: "special",
@@ -1273,6 +1276,7 @@ export const activities = [
             }
         }
     },
+    */
     // {
     //     template: "template3",
     //     type: "special",

@@ -195,6 +195,7 @@ export const registrations = [
       },
     },
   },
+  /* Temporarily hide the Runway Youth weekend registration page.
   {
     slug: "vikendovka-runway-youth",
     translations: {
@@ -224,6 +225,7 @@ export const registrations = [
       },
     },
   },
+  */
   {
     slug: "dovolena-2026",
     translations: {
