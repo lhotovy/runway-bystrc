@@ -10,7 +10,7 @@ export const menuTexts = {
         activitiesDropdown: [
             { name: "Neděle na Runwayi", url: "/nedele" },
             { name: "Sport Challenge", url: "/sport-challenge" },
-            { name: "Runway Youth", url: "/runway_youth" },
+            // { name: "Runway Youth", url: "/runway_youth" },
             // { name: "Klub pro maminky s dětmi", url: "/klub-pro-maminky-s-detmi" },
             { name: "English Evenings", url: "/english" },
             { name: "Dramatický klub", url: "/dramaticky-klub" },
@@ -31,7 +31,7 @@ export const menuTexts = {
         activitiesDropdown: [
             { name: "Sunday Services", url: "/en/nedele" },
             { name: "Sport Challenge", url: "/en/sport-challenge" },
-            { name: "Runway Youth", url: "/en/runway_youth" },
+            // { name: "Runway Youth", url: "/en/runway_youth" },
             { name: "Moms Club", url: "/en/klub-pro-maminky-s-detmi" },
             { name: "English Evenings", url: "/en/english" },
             { name: "Drama Club", url: "/en/dramaticky-klub" },

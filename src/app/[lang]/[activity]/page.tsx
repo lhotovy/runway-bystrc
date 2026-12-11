@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { activities, specialActivitiesCard } from "@/data/activities";
 import { ActivityTemplate1 } from "@/components/activities/templates/template1";
 import { ActivityTemplate2 } from "@/components/activities/templates/template2";
@@ -30,7 +31,7 @@ type Props = {
      const activityData = currentActivity?.translations[lang as keyof typeof currentActivity['translations']];
  
      if (!activityData) {
-         throw new Error(`Activity with slug ${activity} not found`);
+         notFound();
      };
  
      return {
@@ -58,6 +59,9 @@ type Props = {
 export default async function ActivityPage({ params }: {params: Promise<{ lang: LangOptions, activity: string }>}) {   
     const { lang, activity: activityParam } = await params;
     const currentActivity = getActivityBySlugAndLang(activityParam, lang);
+    if (!currentActivity) {
+        notFound();
+    }
     const activityData = currentActivity?.translations[lang as keyof typeof currentActivity['translations']];
     const anotherActivities = [...activities
         .filter((activity) => activity.translations[lang as keyof typeof activities[number]['translations']].slug !== activityParam && activity.type === "regular"), specialActivitiesCard]

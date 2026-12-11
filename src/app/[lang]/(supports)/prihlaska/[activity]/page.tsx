@@ -1,6 +1,7 @@
 import { registrations } from "@/data/registrations";
 import { RegistrationPageClient } from "./client";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { LangOptions } from "@/types";
 
 // Generate metadata for the page
@@ -14,16 +15,12 @@ export async function generateMetadata(
     const { lang, activity } = await params;
     const registration = registrations.find((reg) => activity === reg.slug);
     if (!registration) {
-        throw new Error(`Event registration form with slug ${activity} not found`);
+        notFound();
     }
     const registrationData = registration.translations[lang as keyof typeof registration.translations];
     if (!registrationData) {
-        throw new Error(`Event registration form with slug ${activity} not found`);
+        notFound();
     }
-
-    if (!registrationData) {
-        throw new Error(`Event registration form with slug ${activity} not found`);
-    };
 
     return {
         title: `${registrationData.name} | Runway Bystrc`,
@@ -43,9 +40,12 @@ export default async function Registration(
     const { lang, activity } = await params;
     const registration = registrations.find((reg) => activity === reg.slug);
     if (!registration) {
-        throw new Error(`Event registration form with slug ${activity} not found`);
+        notFound();
     }
     const registrationData = registration.translations[lang as keyof typeof registration.translations];
+    if (!registrationData) {
+        notFound();
+    }
         
     return (
         <RegistrationPageClient data={registrationData} lang={lang} />
