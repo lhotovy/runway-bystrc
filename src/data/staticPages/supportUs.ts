@@ -1,3 +1,9 @@
+const raisedCzk = 7_229_385;
+const targetCzk = 13_000_000;
+const targetUsd = 615_000;
+export const fundingProgress = raisedCzk / targetCzk;
+const estimatedUsd = Math.round(fundingProgress * targetUsd / 1000) * 1000;
+
 export const supportUsData = {
     translations: {
       en: {
@@ -7,8 +13,9 @@ export const supportUsData = {
         topSection: {
           title: "Runway Hub",
           progressQuestion: "How much do we have and how much is still missing?",
-          currentAmount: "302,000 USD",
-          targetAmount: "615,000 USD",
+          currentAmount: `≈ ${estimatedUsd.toLocaleString("en-US")} USD`,
+          targetAmount: `${targetUsd.toLocaleString("en-US")} USD`,
+          asOf: "As of August 31, 2026",
           thankYouMessage: "Thank you to everyone who has already joined! Every gift brings us closer to our goal.",
           donateButton: "Donate"
         },
@@ -58,8 +65,9 @@ export const supportUsData = {
         topSection: {
           title: "Runway Hub",
           progressQuestion: "Kolik už máme a kolik ještě chybí?",
-          currentAmount: "6 344 990 Kč",
-          targetAmount: "13 000 000 Kč",
+          currentAmount: `${raisedCzk.toLocaleString("cs-CZ")} Kč`,
+          targetAmount: `${targetCzk.toLocaleString("cs-CZ")} Kč`,
+          asOf: "Stav k 31. 8. 2026",
           thankYouMessage: "Děkujeme všem, kteří se už zapojili! Každý dar nás přibližuje k cíli.",
           donateButton: "Přispěj"
         },
@@ -104,4 +112,3 @@ export const supportUsData = {
       },
     },
   };
-  
