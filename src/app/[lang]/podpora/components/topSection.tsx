@@ -5,12 +5,10 @@ import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import React from "react";
-import { supportUsData } from "@/data/staticPages/supportUs";
+import { fundingProgress, supportUsData } from "@/data/staticPages/supportUs";
 import { LangOptions } from "@/types";
 
 export const TopSection = ({ lang }: { lang: LangOptions }) => {
-    const target = 13000000;
-    const actual = 6000000;
     const data = supportUsData.translations[lang].topSection;
 
     return (
@@ -41,11 +39,12 @@ export const TopSection = ({ lang }: { lang: LangOptions }) => {
                     {data.progressQuestion}
                 </p>
                 <div className="flex flex-col gap-2">
-                    <Progress value={actual / target * 100} className="w-full" />
+                    <Progress value={fundingProgress * 100} className="w-full" />
                     <div className="flex flex-row justify-between">
                         <p>{data.currentAmount}</p>
                         <p>{data.targetAmount}</p>
                     </div>
+                    <p className="text-sm text-muted-foreground">{data.asOf}</p>
                 </div>
                 <p className="max-w-[500px] text-center lg:text-left">{data.thankYouMessage}</p>
                 <Button variant="yellow" text={data.donateButton} className="w-fit mx-auto lg:mx-0" onClick={() => {
